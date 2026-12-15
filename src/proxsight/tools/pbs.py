@@ -19,11 +19,17 @@ from ..paths import (
     validate_storage,
 )
 from ..registry import Registry
-from .pve_common import per_server
+from .pve_common import nothing_visible, per_server
 
 BackupType = Literal["vm", "ct", "host"]
 MAX_SNAPSHOTS = 100
 MAX_FAILED_SHOWN = 20
+# Listing every snapshot of a large datastore takes PBS well over the default timeout
+# (tens of thousands of snapshots); only pbs_verify_status needs the full list.
+FULL_LISTING_TIMEOUT = 120.0
+FULL_SOON_DAYS = 60
+FRESH_HOURS = 48
+MAX_GROUPS_SHOWN = 30
 
 
 async def _optional(client: ProxmoxClient, template: str) -> list[dict[str, Any]] | None:
@@ -43,9 +49,15 @@ async def _datastore_names(client: ProxmoxClient, only: str | None) -> list[str]
 
 
 def _state(raw: Any) -> str:
+    """Job ``last-run-state``: ``OK``, ``WARNINGS: n`` or the error text."""
     if raw is None:
         return "never run"
-    return "ok" if raw == "ok" else f"FAILED: {str(raw)[:160]}"
+    text = str(raw).strip()
+    if text.upper() == "OK":
+        return "OK"
+    if text.upper().startswith("WARNINGS"):
+        return text[:160]
+    return f"FAILED: {text[:160]}"
 
 
 # --- pbs_datastores ---------------------------------------------------------------
@@ -64,6 +76,8 @@ async def pbs_datastores(
         )
         stores = sorted(usage_list, key=lambda d: str(d.get("store")))
         lines = [f"{client.server.name}: {len(stores)} datastore(s) (times in UTC)"]
+        if not stores:
+            lines.append(nothing_visible("datastores"))
         for d in stores:
             lines += _datastore_lines(d, gc_jobs, prune_jobs, current)
         return "\n".join(lines)
@@ -83,7 +97,10 @@ def _datastore_lines(
     head = f"  {store}: {usage(d.get('used'), d.get('total'))}, {human_bytes(d.get('avail'))} free"
     full = d.get("estimated-full-date")
     if isinstance(full, (int, float)) and full > 0:
-        head += f", estimated full {timestamp(full)}"
+        days = (full - now) / 86400
+        head += f", estimated full {timestamp(full)} (in {max(days, 0):.0f}d)"
+        if days < FULL_SOON_DAYS:
+            head += " - FILLING UP SOON"
     lines = [head]
 
     gc = next((g for g in gc_jobs or [] if g.get("store") == store), None)
@@ -133,7 +150,11 @@ async def pbs_snapshots(
     limit: int = 10,
     now: float | None = None,
 ) -> str:
-    """Snapshot groups per datastore; with ``backup_id``, the individual snapshots."""
+    """Backup groups per datastore; with ``backup_id``, that group's snapshots.
+
+    The overview uses the cheap ``groups`` listing: listing every snapshot of a
+    large datastore can take PBS minutes.
+    """
     params: dict[str, str | int] = {}
     if backup_type is not None:
         params["backup-type"] = validate_backup_type(backup_type)
@@ -145,28 +166,48 @@ async def pbs_snapshots(
         raise ValidationError(f"limit must be between 1 and {MAX_SNAPSHOTS}")
     current = time.time() if now is None else now
 
+    detailed = backup_id is not None
+
+    async def listing(client: ProxmoxClient, store: str) -> list[dict[str, Any]]:
+        if detailed:
+            return await _store_snapshots(client, store, params)
+        group_params = {"ns": params["ns"]} if "ns" in params else None
+        data = await client.get(api_path("pbs_groups", datastore=store), params=group_params)
+        return [g for g in data if backup_type is None or g.get("backup-type") == backup_type]
+
     async def run(client: ProxmoxClient) -> str:
         stores = await _datastore_names(client, datastore)
         results = await asyncio.gather(
-            *(_store_snapshots(client, s, params) for s in stores), return_exceptions=True
+            *(listing(client, s) for s in stores), return_exceptions=True
         )
         lines = [f"{client.server.name}: {len(stores)} datastore(s) (times in UTC)"]
+        if not stores:
+            lines.append(nothing_visible("datastores"))
         for store, result in zip(stores, results, strict=True):
             if isinstance(result, ProxsightError):
                 lines.append(f"  {store}: ERROR - {result}")
             elif isinstance(result, BaseException):
                 raise result
+            elif detailed:
+                lines += _snapshot_lines(store, result, limit, current)
             else:
-                lines += _snapshot_lines(store, result, backup_id is not None, limit, current)
+                lines += _group_lines(store, result, current)
+        if stores and not detailed:
+            lines.append("  (pass backup_id for one group's snapshots with sizes and verify state)")
         return "\n".join(lines)
 
     return "\n\n".join(await per_server(registry, server, run, kind=ServerKind.PBS))
 
 
 async def _store_snapshots(
-    client: ProxmoxClient, store: str, params: dict[str, str | int]
+    client: ProxmoxClient,
+    store: str,
+    params: dict[str, str | int],
+    min_timeout: float | None = None,
 ) -> list[dict[str, Any]]:
-    data = await client.get(api_path("pbs_snapshots", datastore=store), params=params or None)
+    data = await client.get(
+        api_path("pbs_snapshots", datastore=store), params=params or None, min_timeout=min_timeout
+    )
     return list(data)
 
 
@@ -176,8 +217,34 @@ def _group_key(s: dict[str, Any]) -> tuple[str, int, str]:
     return (str(s.get("backup-type", "?")), numeric, backup_id)
 
 
+def _group_lines(store: str, groups: list[dict[str, Any]], now: float) -> list[str]:
+    """Freshness summary, then the stalest groups first: those are the ones to act on."""
+    if not groups:
+        return [f"  {store}: no backup groups"]
+    total = sum(int(g.get("backup-count") or 0) for g in groups)
+    cutoff = now - FRESH_HOURS * 3600
+    fresh = sum(1 for g in groups if float(g.get("last-backup") or 0) >= cutoff)
+    lines = [
+        f"  {store}: {len(groups)} group(s), {total} snapshot(s); {fresh} backed up in the "
+        f"last {FRESH_HOURS}h, {len(groups) - fresh} older"
+    ]
+    stalest = sorted(groups, key=lambda g: (float(g.get("last-backup") or 0), _group_key(g)))
+    for g in stalest[:MAX_GROUPS_SHOWN]:
+        comment = f' "{g["comment"]}"' if g.get("comment") else ""
+        lines.append(
+            f"    {g.get('backup-type', '?')}/{g.get('backup-id', '?')}{comment}: "
+            f"{g.get('backup-count', '?')} snapshot(s), newest {when(g.get('last-backup'), now)}"
+        )
+    if len(groups) > MAX_GROUPS_SHOWN:
+        lines.append(
+            f"    ... {len(groups) - MAX_GROUPS_SHOWN} more recent group(s) not shown "
+            "(filter with backup_type or backup_id)"
+        )
+    return lines
+
+
 def _snapshot_lines(
-    store: str, snapshots: list[dict[str, Any]], detailed: bool, limit: int, now: float
+    store: str, snapshots: list[dict[str, Any]], limit: int, now: float
 ) -> list[str]:
     if not snapshots:
         return [f"  {store}: no snapshots"]
@@ -197,16 +264,15 @@ def _snapshot_lines(
             f"{when(newest.get('backup-time'), now)}, oldest {timestamp(oldest.get('backup-time'))}"
             f", {human_bytes(size)} total, newest verify {verify}"
         )
-        if detailed:
-            for s in items[:limit]:
-                state = (s.get("verification") or {}).get("state", "not verified")
-                extra = " · protected" if s.get("protected") else ""
-                lines.append(
-                    f"      {when(s.get('backup-time'), now)} · "
-                    f"{human_bytes(s.get('size'))} · verify {state}{extra}"
-                )
-            if len(items) > limit:
-                lines.append(f"      ... {len(items) - limit} older snapshot(s) not shown")
+        for s in items[:limit]:
+            state = (s.get("verification") or {}).get("state", "not verified")
+            extra = " · protected" if s.get("protected") else ""
+            lines.append(
+                f"      {when(s.get('backup-time'), now)} · "
+                f"{human_bytes(s.get('size'))} · verify {state}{extra}"
+            )
+        if len(items) > limit:
+            lines.append(f"      ... {len(items) - limit} older snapshot(s) not shown")
     return lines
 
 
@@ -226,10 +292,13 @@ async def pbs_verify_status(
         jobs, snapshot_results = await asyncio.gather(
             _optional(client, "pbs_verify_jobs"),
             asyncio.gather(
-                *(_store_snapshots(client, s, {}) for s in stores), return_exceptions=True
+                *(_store_snapshots(client, s, {}, FULL_LISTING_TIMEOUT) for s in stores),
+                return_exceptions=True,
             ),
         )
         lines = [f"{client.server.name}: verification status (times in UTC)"]
+        if not stores:
+            lines.append(nothing_visible("datastores"))
         for store, result in zip(stores, snapshot_results, strict=True):
             store_jobs = [j for j in jobs or [] if j.get("store") == store]
             lines += _verify_lines(store, store_jobs, jobs is not None, result, current)

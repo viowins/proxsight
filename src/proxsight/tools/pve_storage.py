@@ -11,7 +11,7 @@ from ..errors import ProxsightError, ValidationError
 from ..formatting import human_bytes, usage, when
 from ..paths import api_path, validate_node, validate_vmid
 from ..registry import Registry
-from .pve_common import Guest, fetch_guests, per_server
+from .pve_common import Guest, fetch_guests, nothing_visible, per_server
 
 MAX_AGE_HOURS = 24 * 366
 
@@ -68,11 +68,14 @@ async def list_storage(
         validate_node(node)
 
     async def run(client: ProxmoxClient) -> str:
-        storages = [s for s in await fetch_storages(client) if node is None or s.node == node]
+        everything = await fetch_storages(client)
+        storages = [s for s in everything if node is None or s.node == node]
         entries = _dedupe_shared(storages)
         head = f"{client.server.name}: {len(entries)} storage(s)"
+        if not everything:
+            return f"{head}\n{nothing_visible('storages')}"
         if not entries:
-            return f"{head}\n  (none)"
+            return f"{head}\n  (no storage on node {node})"
         return "\n".join([head, *(f"  {_storage_line(s, nodes)}" for s, nodes in entries)])
 
     return "\n\n".join(await per_server(registry, server, run))
@@ -141,9 +144,11 @@ async def _server_backups(
         if not guests:
             raise ValidationError(f"VMID {vmid} was not found on {client.server.name}.")
 
-    targets = [
-        s for s, _ in _dedupe_shared(storages) if "backup" in s.content and s.status == "available"
-    ]
+    capable = [s for s, _ in _dedupe_shared(storages) if "backup" in s.content]
+    targets = [s for s in capable if s.status == "available"]
+    # A backup storage PVE cannot reach (a down PBS, an unmounted NFS share) still
+    # holds backups: say so instead of letting its guests read as "no backup".
+    skipped = [s for s in capable if s.status != "available"]
     params: dict[str, str | int] = {"content": "backup"}
     if vmid is not None:
         params["vmid"] = vmid
@@ -196,7 +201,16 @@ async def _server_backups(
         never = sum(1 for g in guests if not backups.get(g.vmid))
         head = f"{name}: {len(guests)} guest(s), {never} without any backup"
     head += f" (checked {len(targets)} backup storage(s); times in UTC)"
-    lines = [head, *(f"  {r}" for r in rows)]
+    lines = [head]
+    if skipped:
+        lines.append(
+            "  WARNING: these backup storages are not available on PVE, so their backups were "
+            "NOT checked and 'no backup' below may be wrong:"
+        )
+        lines += [f"    {st.name} ({st.plugin}) on {st.node}: status {st.status}" for st in skipped]
+    if not guests and vmid is None:
+        lines.append(nothing_visible("guests"))
+    lines += [f"  {r}" for r in rows]
     if problems:
         lines.append("  WARNING: these storages could not be read, results may be incomplete:")
         lines += [f"    {p}" for p in problems]

@@ -247,3 +247,9 @@ BACKUPS_LOCAL_PVE1 = [
         "size": 20_000_000_000,
     },
 ]
+
+
+def mock_permission_probes(api: respx.MockRouter) -> None:
+    """The checks list_servers makes after /version, answered as for a healthy token."""
+    api.get(f"{PVE_API}/cluster/status").respond(json=ok([{"type": "node", "name": "pve1"}]))
+    api.get(f"{PBS_API}/admin/datastore").respond(json=ok([{"store": "main"}]))

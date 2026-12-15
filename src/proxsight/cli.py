@@ -47,7 +47,7 @@ async def _check(registry: Registry) -> int:
     finally:
         await registry.aclose()
     print(report)
-    return 1 if "UNREACHABLE" in report else 0
+    return 1 if "UNREACHABLE" in report or "LIMITED PERMISSIONS" in report else 0
 
 
 def main(argv: list[str] | None = None) -> int:

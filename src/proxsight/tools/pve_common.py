@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any, TypeVar
 
-from ..client import ProxmoxClient
+from ..client import PERMISSION_HELP, ProxmoxClient
 from ..config import ServerKind
 from ..errors import ProxsightError, ValidationError
 from ..formatting import split_tags
@@ -50,6 +50,14 @@ def guest_from_resource(server: str, item: dict[str, Any]) -> Guest:
         tags=tuple(t.lower() for t in split_tags(item.get("tags"))),
         template=bool(item.get("template")),
         raw=item,
+    )
+
+
+def nothing_visible(what: str) -> str:
+    """Proxmox returns empty lists, not errors, for objects a token may not see."""
+    return (
+        f"  (no {what} visible. If you expected some, the token may lack its role: "
+        f"{PERMISSION_HELP})"
     )
 
 

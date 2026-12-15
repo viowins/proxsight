@@ -7,7 +7,7 @@ import respx
 
 from proxsight import cli
 
-from .conftest import BASE_ENV, PBS_API, PVE_API, PVE_SECRET, ok
+from .conftest import BASE_ENV, PBS_API, PVE_API, PVE_SECRET, mock_permission_probes, ok
 
 
 @pytest.fixture
@@ -39,6 +39,7 @@ def test_config_error_exits_2(
 def test_check_succeeds(api: respx.MockRouter, capsys: pytest.CaptureFixture[str]) -> None:
     api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
     api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    mock_permission_probes(api)
 
     assert cli.main(["--check"]) == 0
     out = capsys.readouterr().out
@@ -52,6 +53,20 @@ def test_check_fails_when_a_server_is_unreachable(
 ) -> None:
     api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
     api.get(f"{PBS_API}/version").respond(401)
+    mock_permission_probes(api)
 
     assert cli.main(["--check"]) == 1
     assert "UNREACHABLE" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("configured")
+def test_check_fails_when_a_token_lacks_its_role(
+    api: respx.MockRouter, capsys: pytest.CaptureFixture[str]
+) -> None:
+    api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
+    api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    api.get(f"{PVE_API}/cluster/status").respond(403)
+    api.get(f"{PBS_API}/admin/datastore").respond(json=ok([{"store": "main"}]))
+
+    assert cli.main(["--check"]) == 1
+    assert "LIMITED PERMISSIONS" in capsys.readouterr().out

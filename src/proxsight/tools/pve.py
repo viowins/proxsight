@@ -59,16 +59,7 @@ async def _node_detail(client: ProxmoxClient, summary: dict[str, Any]) -> str:
     try:
         status: dict[str, Any] = await client.get(api_path("node_status", node=node))
     except ProxsightError as exc:
-        return "\n".join(
-            [
-                f"{node}  online (details unavailable: {exc})",
-                f"  CPU {cpu_percent(as_float(summary.get('cpu')))}"
-                f" of {summary.get('maxcpu', '?')} cores",
-                f"  RAM {usage(summary.get('mem'), summary.get('maxmem'))}",
-                f"  Root disk {usage(summary.get('disk'), summary.get('maxdisk'))}",
-                f"  Uptime {duration(summary.get('uptime'))}",
-            ]
-        )
+        return _summary_lines(node, summary, exc)
 
     cpuinfo = status.get("cpuinfo") or {}
     memory = status.get("memory") or {}
@@ -93,6 +84,22 @@ async def _node_detail(client: ProxmoxClient, summary: dict[str, Any]) -> str:
     if kernel := _kernel(status):
         extra.append(f"kernel {kernel}")
     lines.append("  " + " · ".join(extra))
+    return "\n".join(lines)
+
+
+def _summary_lines(node: str, summary: dict[str, Any], exc: ProxsightError) -> str:
+    """What /nodes reported, skipping fields a narrow token does not get to see."""
+    lines = [f"{node}  online (details unavailable: {exc})"]
+    if summary.get("maxcpu"):
+        lines.append(
+            f"  CPU {cpu_percent(as_float(summary.get('cpu')))} of {summary['maxcpu']} cores"
+        )
+    if summary.get("maxmem"):
+        lines.append(f"  RAM {usage(summary.get('mem'), summary['maxmem'])}")
+    if summary.get("maxdisk"):
+        lines.append(f"  Root disk {usage(summary.get('disk'), summary['maxdisk'])}")
+    if summary.get("uptime"):
+        lines.append(f"  Uptime {duration(summary['uptime'])}")
     return "\n".join(lines)
 
 

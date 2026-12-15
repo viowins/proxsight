@@ -159,3 +159,49 @@ async def test_unknown_vmid(api: respx.MockRouter, registry: Registry) -> None:
 async def test_max_age_is_validated(registry: Registry, hours: float) -> None:
     with pytest.raises(ValidationError, match="max_age_hours"):
         await pve_storage.list_backups(registry, max_age_hours=hours)
+
+
+# --- found on a real server: access and availability gaps -------------------------
+
+
+async def test_list_storage_none_visible(api: respx.MockRouter, registry: Registry) -> None:
+    api.get(RESOURCES, params={"type": "storage"}).respond(json=ok([]))
+
+    out = await pve_storage.list_storage(registry)
+
+    assert "no storages visible" in out
+    assert "PVEAuditor" in out
+
+
+async def test_list_backups_warns_about_an_unavailable_backup_storage(
+    api: respx.MockRouter, registry: Registry
+) -> None:
+    # PVE cannot reach its PBS: the storage shows as "unknown" and is not listed, but
+    # the backups on it still exist. Guests must not silently read as unprotected.
+    storages = [
+        {**s, "status": "unknown", "disk": 0, "maxdisk": 0} if s["storage"] == "pbs-main" else s
+        for s in STORAGES
+    ]
+    api.get(RESOURCES, params={"type": "vm"}).respond(json=ok(GUESTS))
+    api.get(RESOURCES, params={"type": "storage"}).respond(json=ok(storages))
+    api.get(f"{PVE_API}/nodes/pve1/storage/local/content").respond(json=ok([]))
+    api.get(f"{PVE_API}/nodes/pve2/storage/local/content").respond(json=ok([]))
+    pbs = api.get(f"{PVE_API}/nodes/pve1/storage/pbs-main/content")
+
+    out = await pve_storage.list_backups(registry, now=NOW)
+    lines = out.splitlines()
+
+    assert not pbs.called
+    assert lines[1].startswith("  WARNING: these backup storages are not available on PVE")
+    assert lines[2] == "    pbs-main (pbs) on pve1: status unknown"
+    assert "NO BACKUP FOUND" in out
+
+
+async def test_list_backups_none_visible(api: respx.MockRouter, registry: Registry) -> None:
+    api.get(RESOURCES, params={"type": "vm"}).respond(json=ok([]))
+    api.get(RESOURCES, params={"type": "storage"}).respond(json=ok([]))
+
+    out = await pve_storage.list_backups(registry, now=NOW)
+
+    assert "0 guest(s), 0 without any backup" in out
+    assert "no guests visible" in out

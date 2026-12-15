@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import httpx
 import pytest
 import respx
@@ -10,7 +12,15 @@ from proxsight.errors import ConfigError, ValidationError
 from proxsight.registry import Registry
 from proxsight.tools import common, pve
 
-from .conftest import NODE_STATUS_PVE1, NODE_STATUS_PVE2, NODES, PBS_API, PVE_API, ok
+from .conftest import (
+    NODE_STATUS_PVE1,
+    NODE_STATUS_PVE2,
+    NODES,
+    PBS_API,
+    PVE_API,
+    mock_permission_probes,
+    ok,
+)
 
 
 def mock_nodes(api: respx.MockRouter) -> None:
@@ -27,6 +37,7 @@ async def test_list_servers_reports_each_server(api: respx.MockRouter, registry:
         json=ok({"version": "8.3.2", "release": "8.3", "repoid": "0000"})
     )
     api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3", "release": "2"}))
+    mock_permission_probes(api)
 
     out = await common.list_servers(registry)
 
@@ -47,6 +58,48 @@ async def test_list_servers_shows_unreachable_server_without_failing(
     assert "lab (Proxmox VE)" in out
     assert "UNREACHABLE - [lab] Permission denied for /version" in out
     assert "UNREACHABLE - [backup] Cannot connect: connection refused" in out
+
+
+async def test_list_servers_flags_a_token_without_its_role(
+    api: respx.MockRouter, registry: Registry
+) -> None:
+    # Both servers authenticate, but Proxmox hides everything the token may not see.
+    api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
+    api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    api.get(f"{PVE_API}/cluster/status").respond(403)
+    api.get(f"{PBS_API}/admin/datastore").respond(json=ok([]))
+
+    out = await common.list_servers(registry)
+
+    assert "LIMITED PERMISSIONS: the token cannot read cluster status." in out
+    assert "LIMITED PERMISSIONS: no datastore is visible to this token." in out
+    assert "a privilege-separated token also needs that role on its user" in out
+
+
+async def test_list_servers_ignores_probe_errors_other_than_access(
+    api: respx.MockRouter, registry: Registry
+) -> None:
+    api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
+    api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    api.get(f"{PVE_API}/cluster/status").respond(500)
+    api.get(f"{PBS_API}/admin/datastore").respond(json=ok([{"store": "main"}]))
+
+    out = await common.list_servers(registry)
+
+    assert "LIMITED PERMISSIONS" not in out
+
+
+async def test_node_status_fallback_skips_fields_it_does_not_have(
+    api: respx.MockRouter, registry: Registry
+) -> None:
+    api.get(f"{PVE_API}/nodes").respond(json=ok([{"node": "pve1", "status": "online"}]))
+    api.get(f"{PVE_API}/nodes/pve1/status").respond(403)
+
+    out = await pve.node_status(registry)
+
+    assert "pve1  online (details unavailable:" in out
+    assert "?" not in out
+    assert "CPU" not in out
 
 
 # --- node_status ------------------------------------------------------------
@@ -111,3 +164,13 @@ async def test_node_status_reports_api_errors_per_server(
 
     assert out.startswith("lab: ERROR - [lab] Permission denied for /nodes")
     assert "PVEAuditor" in out
+
+
+async def test_timeout_message_names_the_limit(api: respx.MockRouter, registry: Registry) -> None:
+    api.get(f"{PVE_API}/version").mock(side_effect=httpx.ReadTimeout("slow"))
+    api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    mock_permission_probes(api)
+
+    out = await common.list_servers(registry)
+
+    assert re.search(r"UNREACHABLE - \[lab\] Timed out requesting /version after \d+s", out)

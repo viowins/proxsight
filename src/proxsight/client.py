@@ -82,6 +82,12 @@ async def _only_get(request: httpx.Request) -> None:
         raise ApiError("", f"Refusing non-GET request ({request.method})")
 
 
+PERMISSION_HELP = (
+    "Check the token and its role (PVEAuditor on PVE, DatastoreAudit on PBS); "
+    "a privilege-separated token also needs that role on its user"
+)
+
+
 class ProxmoxClient:
     """Read-only client for one configured server."""
 
@@ -110,15 +116,34 @@ class ProxmoxClient:
             transport=transport,
         )
 
-    async def get(self, path: ApiPath, params: dict[str, str | int] | None = None) -> Any:
-        """GET ``path`` and return the ``data`` member of the JSON response."""
+    async def get(
+        self,
+        path: ApiPath,
+        params: dict[str, str | int] | None = None,
+        *,
+        min_timeout: float | None = None,
+    ) -> Any:
+        """GET ``path`` and return the ``data`` member of the JSON response.
+
+        ``min_timeout`` raises the per-request limit for known slow listings; the
+        configured timeout still applies when it is longer.
+        """
         extensions = {"trace": self._trace} if self._trace else None
+        limit = (
+            max(min_timeout, self.server.timeout)
+            if min_timeout is not None
+            else self.server.timeout
+        )
         try:
-            response = await self._http.get(path, params=params, extensions=extensions)
+            response = await self._http.get(
+                path, params=params, extensions=extensions, timeout=limit
+            )
         except TlsPinError:
             raise
         except httpx.TimeoutException:
-            raise ApiError(self.server.name, f"Timed out requesting {path}") from None
+            raise ApiError(
+                self.server.name, f"Timed out requesting {path} after {limit:g}s"
+            ) from None
         except httpx.ConnectError as exc:
             raise ApiError(self.server.name, f"Cannot connect: {self._describe(exc)}") from None
         except httpx.HTTPError as exc:
@@ -127,8 +152,7 @@ class ProxmoxClient:
         if response.status_code in (401, 403):
             raise ApiError(
                 self.server.name,
-                f"Permission denied for {path}. Check the token and its role "
-                "(PVEAuditor on PVE, DatastoreAudit on PBS)",
+                f"Permission denied for {path}. {PERMISSION_HELP}",
                 response.status_code,
             )
         if response.status_code >= 400:

@@ -69,6 +69,28 @@ async def test_list_vms_no_match(api: respx.MockRouter, registry: Registry) -> N
     assert "(no guests match the filters)" in out
 
 
+async def test_list_vms_none_visible(api: respx.MockRouter, registry: Registry) -> None:
+    api.get(f"{PVE_API}/cluster/resources").respond(json=ok([]))
+    out = await pve_guests.list_vms(registry)
+    assert "no guests visible" in out
+    assert "also needs that role on its user" in out
+
+
+async def test_list_vms_guest_on_a_node_that_does_not_report(
+    api: respx.MockRouter, registry: Registry
+) -> None:
+    # Guests of an offline or removed node come back with no sizes at all.
+    ghost = {"id": "qemu/104", "type": "qemu", "vmid": 104, "node": "pve3", "status": "unknown"}
+    api.get(f"{PVE_API}/cluster/resources").respond(json=ok([ghost]))
+
+    out = await pve_guests.list_vms(registry)
+
+    assert out.splitlines()[1] == (
+        "  104 vm104 [qemu, pve3] unknown · node not reporting (offline or removed from the "
+        "cluster?)"
+    )
+
+
 @pytest.mark.parametrize("kwargs", [{"tag": "bad tag;"}, {"node": "a/b"}, {"guest_type": "vm"}])
 async def test_list_vms_rejects_bad_filters(
     api: respx.MockRouter, registry: Registry, kwargs: dict[str, str]

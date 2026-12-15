@@ -19,6 +19,7 @@ from .pve_common import (
     fetch_guests,
     live_ips,
     locate_guest,
+    nothing_visible,
     per_server,
 )
 
@@ -56,9 +57,12 @@ async def list_vms(
         )
 
     async def run(client: ProxmoxClient) -> str:
-        guests = [g for g in await fetch_guests(client) if keep(g)]
+        everything = await fetch_guests(client)
+        guests = [g for g in everything if keep(g)]
         running = sum(1 for g in guests if g.status == "running")
         head = f"{client.server.name}: {len(guests)} guest(s), {running} running"
+        if not everything:
+            return f"{head}\n{nothing_visible('guests')}"
         if not guests:
             return f"{head}\n  (no guests match the filters)"
         return "\n".join([head, *(f"  {_guest_line(g)}" for g in guests)])
@@ -74,8 +78,15 @@ def _guest_line(g: Guest) -> str:
     if g.status == "running":
         parts.append(f"CPU {cpu_percent(as_float(r.get('cpu')))} of {r.get('maxcpu', '?')}")
         parts.append(f"RAM {usage(r.get('mem'), r.get('maxmem'))}")
-    else:
-        parts.append(f"{r.get('maxcpu', '?')} vCPU, {human_bytes(r.get('maxmem'))} RAM")
+    elif r.get("maxcpu") or r.get("maxmem"):
+        sizes = []
+        if r.get("maxcpu"):
+            sizes.append(f"{r['maxcpu']} vCPU")
+        if r.get("maxmem"):
+            sizes.append(f"{human_bytes(r['maxmem'])} RAM")
+        parts.append(", ".join(sizes))
+    if g.status == "unknown":
+        parts.append("node not reporting (offline or removed from the cluster?)")
     if g.type == "lxc" and r.get("disk"):
         parts.append(f"disk {usage(r.get('disk'), r.get('maxdisk'))}")
     elif r.get("maxdisk"):

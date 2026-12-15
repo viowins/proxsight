@@ -115,6 +115,7 @@ TEMPLATES: dict[str, str] = {
     "pbs_gc_jobs": "/admin/gc",
     "pbs_prune_jobs": "/admin/prune",
     "pbs_verify_jobs": "/admin/verify",
+    "pbs_groups": "/admin/datastore/{datastore}/groups",
     "pbs_snapshots": "/admin/datastore/{datastore}/snapshots",
 }
 

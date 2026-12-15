@@ -19,7 +19,7 @@ from proxsight.registry import Registry
 from proxsight.server import create_server
 from proxsight.tools import common, pve
 
-from .conftest import PBS_API, PBS_SECRET, PVE_API, PVE_SECRET, ok
+from .conftest import PBS_API, PBS_SECRET, PVE_API, PVE_SECRET, mock_permission_probes, ok
 
 # --- Path allow-list --------------------------------------------------------
 
@@ -96,6 +96,7 @@ def test_client_exposes_no_write_methods() -> None:
 async def test_only_get_requests_are_ever_sent(api: respx.MockRouter, registry: Registry) -> None:
     api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
     api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    mock_permission_probes(api)
     api.get(f"{PVE_API}/nodes").respond(json=ok([]))
 
     await common.list_servers(registry)
@@ -120,6 +121,7 @@ async def test_token_is_sent_only_in_the_authorization_header(
 ) -> None:
     route = api.get(f"{PVE_API}/version").respond(json=ok({"version": "8.3.2"}))
     api.get(f"{PBS_API}/version").respond(json=ok({"version": "3.3"}))
+    mock_permission_probes(api)
 
     await common.list_servers(registry)
 
