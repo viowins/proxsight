@@ -218,9 +218,9 @@ def create_server(config: Config, transport_factory: TransportFactory | None = N
             int, Field(description="Snapshots shown per group with backup_id.", ge=1, le=100)
         ] = 10,
     ) -> str:
-        """Backup snapshots on a Proxmox Backup Server, grouped per guest: count,
-        newest and oldest, total size and verify state. Pass backup_id to list one
-        guest's snapshots."""
+        """Backup groups on a Proxmox Backup Server: how many groups were backed up in
+        the last 48 hours, then the stalest groups first with snapshot count and newest
+        backup. Pass backup_id to list one guest's snapshots with size and verify state."""
         return await _run(
             pbs.pbs_snapshots(registry, server, datastore, backup_type, backup_id, namespace, limit)
         )
