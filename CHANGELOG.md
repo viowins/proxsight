@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 First public version: a read-only MCP server for Proxmox VE and Proxmox Backup Server.
 
 ### Added
@@ -32,4 +34,5 @@ First public version: a read-only MCP server for Proxmox VE and Proxmox Backup S
   model, `CONTRIBUTING.md`, and a comparison with other Proxmox MCP servers
   (`docs/prior-art.md`).
 
-[Unreleased]: https://github.com/viowins/proxsight/commits/main
+[Unreleased]: https://github.com/viowins/proxsight/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/viowins/proxsight/releases/tag/v0.1.0

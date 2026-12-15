@@ -8,7 +8,7 @@ get an answer from your real cluster, without giving the model a single way to c
 [![CI](https://github.com/viowins/proxsight/actions/workflows/ci.yml/badge.svg)](https://github.com/viowins/proxsight/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/proxsight.svg)](https://pypi.org/project/proxsight/)
 [![Python](https://img.shields.io/pypi/pyversions/proxsight.svg)](https://pypi.org/project/proxsight/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/viowins/proxsight/blob/main/LICENSE)
 
 <!-- Demo GIF placeholder: record Claude Code answering "which guests have no backup in
      the last 24h?" against a lab cluster and save it as docs/demo.gif -->
@@ -221,7 +221,7 @@ Settings come from a TOML file and from environment variables. For each server, 
 environment variable overrides the matching file value.
 
 The file is read from `--config`, else `$PROXSIGHT_CONFIG`, else
-`~/.config/proxsight/config.toml`. See [examples/config.toml](examples/config.toml).
+`~/.config/proxsight/config.toml`. See [examples/config.toml](https://github.com/viowins/proxsight/blob/main/examples/config.toml).
 
 | File key | Environment variable | Meaning |
 |---|---|---|
@@ -257,7 +257,7 @@ Command-line options: `--check`, `--config PATH`, `--log-level LEVEL` (logs go t
   conversation: guest names, IPs, configs, task logs. Scope the token to what the assistant
   should see.
 
-The full threat model and how to report a vulnerability are in [SECURITY.md](SECURITY.md).
+The full threat model and how to report a vulnerability are in [SECURITY.md](https://github.com/viowins/proxsight/blob/main/SECURITY.md).
 
 ## Troubleshooting
 
@@ -278,10 +278,10 @@ uv sync
 uv run pytest
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for checks, integration tests against a real server,
-and the rules for adding an API endpoint. [docs/prior-art.md](docs/prior-art.md) compares
+See [CONTRIBUTING.md](https://github.com/viowins/proxsight/blob/main/CONTRIBUTING.md) for checks, integration tests against a real server,
+and the rules for adding an API endpoint. [docs/prior-art.md](https://github.com/viowins/proxsight/blob/main/docs/prior-art.md) compares
 proxsight with other Proxmox MCP servers.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/viowins/proxsight/blob/main/LICENSE)

@@ -1,6 +1,6 @@
 [project]
 name = "proxsight"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Security-first, read-only MCP server for Proxmox VE and Proxmox Backup Server."
 readme = "README.md"
 license = "MIT"
@@ -27,6 +27,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/viowins/proxsight"
+Source = "https://github.com/viowins/proxsight"
+Documentation = "https://github.com/viowins/proxsight#readme"
+Security = "https://github.com/viowins/proxsight/blob/main/SECURITY.md"
 Issues = "https://github.com/viowins/proxsight/issues"
 Changelog = "https://github.com/viowins/proxsight/blob/main/CHANGELOG.md"
 
@@ -47,7 +50,16 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.sdist]
-include = ["src/proxsight", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+include = [
+    "src/proxsight",
+    "tests",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+]
 
 [tool.ruff]
 line-length = 100
