@@ -1,0 +1,18 @@
+# proxsight configuration example.
+# Copy to ~/.config/proxsight/config.toml (or point PROXSIGHT_CONFIG at it).
+# Every value can be overridden with PROXSIGHT_<NAME>_<KEY> environment variables.
+
+[servers.lab]
+kind = "pve"                                  # "pve" (default) or "pbs"
+url = "https://pve.example.com:8006"
+token_id = "proxsight@pve!readonly"           # user@realm!tokenname
+token_secret_env = "PROXSIGHT_LAB_SECRET"     # keep the secret out of the file
+# Self-signed certificate? Pin it instead of disabling verification:
+# fingerprint = "AB:CD:...:EF"                # SHA-256, from: node > System > Certificates
+# ca_file = "/path/to/ca.pem"                 # or trust your own CA
+
+[servers.backup]
+kind = "pbs"
+url = "https://pbs.example.com:8007"
+token_id = "proxsight@pbs!readonly"
+token_secret_env = "PROXSIGHT_BACKUP_SECRET"
