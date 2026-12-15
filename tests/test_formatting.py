@@ -29,7 +29,7 @@ def test_percent_and_usage() -> None:
 
 @pytest.mark.parametrize(
     ("seconds", "expected"),
-    [(None, "?"), (59, "0m"), (3_660, "1h 1m"), (90_000, "1d 1h")],
+    [(None, "?"), (59, "59s"), (60, "1m"), (3_660, "1h 1m"), (90_000, "1d 1h")],
 )
 def test_duration(seconds: int | None, expected: str) -> None:
     assert duration(seconds) == expected

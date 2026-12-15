@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from typing import Any
 
 _UNITS = ("B", "KiB", "MiB", "GiB", "TiB", "PiB")
@@ -40,7 +41,9 @@ def duration(seconds: float | int | None) -> str:
         return f"{days}d {hours}h"
     if hours:
         return f"{hours}h {minutes}m"
-    return f"{minutes}m"
+    if minutes:
+        return f"{minutes}m"
+    return f"{secs}s"
 
 
 def cpu_percent(fraction: float | int | None) -> str:
@@ -55,3 +58,31 @@ def as_float(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def timestamp(epoch: float | int | None) -> str:
+    """``2026-12-14 02:00Z`` (always UTC)."""
+    if epoch is None:
+        return "?"
+    return datetime.fromtimestamp(int(epoch), UTC).strftime("%Y-%m-%d %H:%MZ")
+
+
+def ago(epoch: float | int | None, now: float) -> str:
+    if epoch is None:
+        return "?"
+    delta = now - float(epoch)
+    return f"in {duration(-delta)}" if delta < 0 else f"{duration(delta)} ago"
+
+
+def when(epoch: float | int | None, now: float) -> str:
+    """``2026-12-14 02:00Z (6h 0m ago)``"""
+    if epoch is None:
+        return "never"
+    return f"{timestamp(epoch)} ({ago(epoch, now)})"
+
+
+def split_tags(raw: Any) -> list[str]:
+    """Proxmox stores tags as one string separated by ``;`` (older: ``,`` or spaces)."""
+    if not isinstance(raw, str):
+        return []
+    return [t for t in raw.replace(",", ";").replace(" ", ";").split(";") if t]

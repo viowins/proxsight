@@ -67,10 +67,12 @@ def test_unknown_templates_and_extra_parts_are_rejected() -> None:
 
 
 def test_allow_list_contains_no_sensitive_endpoints() -> None:
+    forbidden = ("/access", "exec", "file-", "proxy", "/vncwebsocket", "/termproxy", "/firewall")
     for template in TEMPLATES.values():
-        assert not template.startswith("/access"), template
-        assert "/execute" not in template, template
-        assert "/agent" not in template, template
+        for word in forbidden:
+            assert word not in template, template
+        if "/agent/" in template:  # only the read-only network query is allowed
+            assert template.endswith("/agent/network-get-interfaces"), template
 
 
 async def test_node_argument_is_validated_before_any_request(

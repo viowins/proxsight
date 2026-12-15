@@ -110,3 +110,140 @@ NODE_STATUS_PVE2 = {
     "uptime": 7_200,
     "pveversion": "pve-manager/8.3.2/0000000000000000",
 }
+
+
+# --- Guests, storage and backups (Proxmox VE) -------------------------------------
+
+# A fixed "now" so relative times in tool output are deterministic: 2027-01-15 08:00Z.
+NOW = 1_800_000_000
+HOUR = 3600
+DAY = 86_400
+
+GUESTS = [
+    {
+        "id": "qemu/100",
+        "type": "qemu",
+        "vmid": 100,
+        "name": "web-01",
+        "node": "pve1",
+        "status": "running",
+        "cpu": 0.031,
+        "maxcpu": 4,
+        "mem": 1_288_490_188,
+        "maxmem": 4_294_967_296,
+        "disk": 0,
+        "maxdisk": 34_359_738_368,
+        "uptime": 266_400,
+        "tags": "prod;web",
+    },
+    {
+        "id": "lxc/101",
+        "type": "lxc",
+        "vmid": 101,
+        "name": "dns-01",
+        "node": "pve2",
+        "status": "running",
+        "cpu": 0.002,
+        "maxcpu": 1,
+        "mem": 134_217_728,
+        "maxmem": 536_870_912,
+        "disk": 1_073_741_824,
+        "maxdisk": 8_589_934_592,
+        "uptime": 1_000,
+        "tags": "infra",
+    },
+    {
+        "id": "qemu/102",
+        "type": "qemu",
+        "vmid": 102,
+        "name": "db-01",
+        "node": "pve1",
+        "status": "stopped",
+        "maxcpu": 8,
+        "maxmem": 17_179_869_184,
+        "maxdisk": 107_374_182_400,
+        "tags": "prod",
+        "lock": "backup",
+    },
+    {
+        "id": "qemu/9000",
+        "type": "qemu",
+        "vmid": 9000,
+        "name": "ubuntu-tpl",
+        "node": "pve1",
+        "status": "stopped",
+        "template": 1,
+        "maxcpu": 2,
+        "maxmem": 2_147_483_648,
+        "maxdisk": 3_758_096_384,
+    },
+]
+
+
+def _storage(
+    name: str,
+    node: str,
+    plugin: str,
+    content: str,
+    shared: int,
+    used: float,
+    total: float,
+    status: str = "available",
+) -> dict[str, Any]:
+    return {
+        "id": f"storage/{node}/{name}",
+        "type": "storage",
+        "storage": name,
+        "node": node,
+        "plugintype": plugin,
+        "content": content,
+        "shared": shared,
+        "status": status,
+        "disk": int(used),
+        "maxdisk": int(total),
+    }
+
+
+STORAGES = [
+    _storage("local", "pve1", "dir", "iso,vztmpl,backup", 0, 20e9, 100e9),
+    _storage("local", "pve2", "dir", "iso,vztmpl,backup", 0, 10e9, 100e9),
+    _storage("local-lvm", "pve1", "lvmthin", "images,rootdir", 0, 90e9, 100e9),
+    _storage("pbs-main", "pve1", "pbs", "backup", 1, 1.2e12, 4e12),
+    _storage("pbs-main", "pve2", "pbs", "backup", 1, 1.2e12, 4e12),
+]
+
+BACKUPS_PBS = [
+    {
+        "volid": "pbs-main:backup/vm/100/a",
+        "content": "backup",
+        "vmid": 100,
+        "ctime": NOW - 6 * HOUR,
+        "size": 4_400_000_000,
+        "verification": {"state": "ok"},
+    },
+    {
+        "volid": "pbs-main:backup/vm/100/b",
+        "content": "backup",
+        "vmid": 100,
+        "ctime": NOW - 30 * HOUR,
+        "size": 4_300_000_000,
+        "protected": 1,
+    },
+    {
+        "volid": "pbs-main:backup/ct/101/a",
+        "content": "backup",
+        "vmid": 101,
+        "ctime": NOW - 50 * HOUR,
+        "size": 300_000_000,
+        "verification": {"state": "failed"},
+    },
+]
+BACKUPS_LOCAL_PVE1 = [
+    {
+        "volid": "local:backup/vzdump-qemu-102.vma.zst",
+        "content": "backup",
+        "vmid": 102,
+        "ctime": NOW - 10 * DAY,
+        "size": 20_000_000_000,
+    },
+]

@@ -43,3 +43,17 @@ async def test_live_list_servers(live: Registry) -> None:
 async def test_live_node_status(live: Registry) -> None:
     out = await pve.node_status(live)
     assert "online" in out
+
+
+async def test_live_cluster_status(live: Registry) -> None:
+    from proxsight.tools import pve_cluster
+
+    out = await pve_cluster.cluster_status(live)
+    assert "PVE" in out
+
+
+async def test_live_list_vms_and_backups(live: Registry) -> None:
+    from proxsight.tools import pve_guests, pve_storage
+
+    assert "guest(s)" in await pve_guests.list_vms(live)
+    assert "backup storage(s)" in await pve_storage.list_backups(live)

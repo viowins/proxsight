@@ -11,7 +11,22 @@ from proxsight.server import create_server
 
 from .conftest import NODE_STATUS_PVE1, NODES, PVE_API, ok
 
-EXPECTED_TOOLS = {"list_servers", "node_status"}
+EXPECTED_TOOLS = {
+    "list_servers",
+    "cluster_status",
+    "node_status",
+    "list_vms",
+    "find_vm",
+    "vm_status",
+    "vm_config",
+    "list_storage",
+    "node_network",
+    "list_tasks",
+    "list_backups",
+    "pbs_datastores",
+    "pbs_snapshots",
+    "pbs_verify_status",
+}
 
 
 async def test_expected_tools_are_registered(config: Config) -> None:
@@ -52,3 +67,14 @@ async def test_expected_failures_become_readable_tool_errors(config: Config) -> 
 async def test_invalid_node_is_a_tool_error(config: Config) -> None:
     with pytest.raises(ToolError, match="Invalid node name"):
         await create_server(config).call_tool("node_status", {"node": "../x"})
+
+
+async def test_vmid_schema_rejects_out_of_range_values(config: Config) -> None:
+    with pytest.raises(ToolError):
+        await create_server(config).call_tool("vm_status", {"vmid": 5})
+
+
+async def test_every_tool_argument_is_described(config: Config) -> None:
+    for tool in await create_server(config).list_tools():
+        for name, prop in tool.input_schema.get("properties", {}).items():
+            assert prop.get("description"), f"{tool.name}.{name} has no description"
