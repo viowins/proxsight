@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1104" height="222" viewBox="0 0 1104 222" role="img" aria-label="proxsight demo: real tool output against demo data">
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:13px;white-space:pre}
+.o{fill:#CBD5E1}.q{fill:#64748B}.c{fill:#2DD4BF;font-weight:600}.w{fill:#FBBF24}.e{fill:#F87171}.h{fill:#F1F5F9;font-weight:600}
+.s,.r{opacity:0}
+@keyframes s0{0%,1.527%{opacity:0}1.537%,23.626%{opacity:1}23.636%,100%{opacity:0}}.s0{animation:s0 26.20s infinite}
+@keyframes r0_0{0%,1.527%{width:0}5.000%,100%{width:206px}}#r0_0{animation:r0_0 26.20s steps(26) infinite}
+@keyframes r0_1{0%,6.336%{width:0}8.473%,100%{width:127px}}#r0_1{animation:r0_1 26.20s steps(16) infinite}
+@keyframes r0_2{0%,10.382%{opacity:0}10.392%,100%{opacity:1}}.r0_2{animation:r0_2 26.20s infinite}
+@keyframes r0_3{0%,10.725%{opacity:0}10.735%,100%{opacity:1}}.r0_3{animation:r0_3 26.20s infinite}
+@keyframes r0_4{0%,11.069%{opacity:0}11.079%,100%{opacity:1}}.r0_4{animation:r0_4 26.20s infinite}
+@keyframes s1{0%,23.626%{opacity:0}23.636%,50.000%{opacity:1}50.010%,100%{opacity:0}}.s1{animation:s1 26.20s infinite}
+@keyframes r1_0{0%,23.626%{width:0}29.237%,100%{width:331px}}#r1_0{animation:r1_0 26.20s steps(42) infinite}
+@keyframes r1_1{0%,30.573%{width:0}34.847%,100%{width:253px}}#r1_1{animation:r1_1 26.20s steps(32) infinite}
+@keyframes r1_2{0%,36.756%{opacity:0}36.766%,100%{opacity:1}}.r1_2{animation:r1_2 26.20s infinite}
+@keyframes r1_3{0%,37.099%{opacity:0}37.109%,100%{opacity:1}}.r1_3{animation:r1_3 26.20s infinite}
+@keyframes r1_4{0%,37.443%{opacity:0}37.453%,100%{opacity:1}}.r1_4{animation:r1_4 26.20s infinite}
+@keyframes s2{0%,50.000%{opacity:0}50.010%,75.095%{opacity:1}75.105%,100%{opacity:0}}.s2{animation:s2 26.20s infinite}
+@keyframes r2_0{0%,50.000%{width:0}52.805%,100%{width:166px}}#r2_0{animation:r2_0 26.20s steps(21) infinite}
+@keyframes r2_1{0%,54.141%{width:0}60.286%,100%{width:362px}}#r2_1{animation:r2_1 26.20s steps(46) infinite}
+@keyframes r2_2{0%,62.195%{opacity:0}62.205%,100%{opacity:1}}.r2_2{animation:r2_2 26.20s infinite}
+@keyframes r2_3{0%,62.538%{opacity:0}62.548%,100%{opacity:1}}.r2_3{animation:r2_3 26.20s infinite}
+@keyframes s3{0%,75.095%{opacity:0}75.105%,98.473%{opacity:1}98.483%,100%{opacity:0}}.s3{animation:s3 26.20s infinite}
+@keyframes r3_0{0%,75.095%{width:0}79.237%,100%{width:245px}}#r3_0{animation:r3_0 26.20s steps(31) infinite}
+@keyframes r3_1{0%,80.573%{width:0}82.977%,100%{width:143px}}#r3_1{animation:r3_1 26.20s steps(18) infinite}
+@keyframes r3_2{0%,84.885%{opacity:0}84.895%,100%{opacity:1}}.r3_2{animation:r3_2 26.20s infinite}
+@keyframes r3_3{0%,85.229%{opacity:0}85.239%,100%{opacity:1}}.r3_3{animation:r3_3 26.20s infinite}
+@keyframes r3_4{0%,85.573%{opacity:0}85.583%,100%{opacity:1}}.r3_4{animation:r3_4 26.20s infinite}
+@keyframes r3_5{0%,85.916%{opacity:0}85.926%,100%{opacity:1}}.r3_5{animation:r3_5 26.20s infinite}
+</style>
+<rect width="1104" height="222" rx="10" fill="#0B1324"/>
+<rect width="1104" height="32" rx="10" fill="#111C33"/>
+<rect y="22" width="1104" height="10" fill="#111C33"/>
+<circle cx="20" cy="16" r="5.5" fill="#F87171"/><circle cx="38" cy="16" r="5.5" fill="#FBBF24"/><circle cx="56" cy="16" r="5.5" fill="#34D399"/>
+<text x="552" y="20" text-anchor="middle" style="fill:#64748B;font-size:12px">proxsight · demo data, real output</text>
+<g class="s s0">
+<clipPath id="cr0_0"><rect id="r0_0" x="20" y="38" width="0" height="19"/></clipPath><text class="q" x="20" y="52" clip-path="url(#cr0_0)"># Is everything reachable?</text>
+<clipPath id="cr0_1"><rect id="r0_1" x="20" y="57" width="0" height="19"/></clipPath><text class="c" x="20" y="71" clip-path="url(#cr0_1)">&gt; list_servers()</text>
+<text class="r h r0_2" x="20" y="90">2 servers configured:</text>
+<text class="r h r0_3" x="20" y="109">- backup (Proxmox Backup Server) pbs.example.com:8007, TLS verified: OK, version 3.4.1, 13 ms</text>
+<text class="r h r0_4" x="20" y="128">- lab (Proxmox VE) pve.example.com:8006, TLS verified: OK, version 8.4.1, 6 ms</text>
+</g>
+<g class="s s1">
+<clipPath id="cr1_0"><rect id="r1_0" x="20" y="38" width="0" height="19"/></clipPath><text class="q" x="20" y="52" clip-path="url(#cr1_0)"># Which guests missed last night&#x27;s backup?</text>
+<clipPath id="cr1_1"><rect id="r1_1" x="20" y="57" width="0" height="19"/></clipPath><text class="c" x="20" y="71" clip-path="url(#cr1_1)">&gt; list_backups(max_age_hours=24)</text>
+<text class="r w r1_2" x="20" y="90">lab: 2 of 7 guest(s) have no backup in the last 24h (checked 3 backup storage(s); times in UTC)</text>
+<text class="r w r1_3" x="20" y="109">  110 db-01 [qemu, pve1]: last backup 2026-12-09 08:00Z (6d 0h ago) on local · 41.5 GiB · 1 backup(s) total</text>
+<text class="r e r1_4" x="20" y="128">  140 build-runner [lxc, pve2]: NO BACKUP FOUND</text>
+</g>
+<g class="s s2">
+<clipPath id="cr2_0"><rect id="r2_0" x="20" y="38" width="0" height="19"/></clipPath><text class="q" x="20" y="52" clip-path="url(#cr2_0)"># Why did db-01 fail?</text>
+<clipPath id="cr2_1"><rect id="r2_1" x="20" y="57" width="0" height="19"/></clipPath><text class="c" x="20" y="71" clip-path="url(#cr2_1)">&gt; list_tasks(errors_only=True, since_hours=24)</text>
+<text class="r h r2_2" x="20" y="90">lab: 1 task(s), 1 failed (times in UTC)</text>
+<text class="r e r2_3" x="20" y="109">  2026-12-15 01:00Z (7h 0m ago) · pve1 · vzdump · 110 · FAILED: VM 110 - unable to acquire lock: got timeout · took 10m · root@pam</text>
+</g>
+<g class="s s3">
+<clipPath id="cr3_0"><rect id="r3_0" x="20" y="38" width="0" height="19"/></clipPath><text class="q" x="20" y="52" clip-path="url(#cr3_0)"># Is the backup server healthy?</text>
+<clipPath id="cr3_1"><rect id="r3_1" x="20" y="57" width="0" height="19"/></clipPath><text class="c" x="20" y="71" clip-path="url(#cr3_1)">&gt; pbs_datastores()</text>
+<text class="r h r3_2" x="20" y="90">backup: 1 datastore(s) (times in UTC)</text>
+<text class="r w r3_3" x="20" y="109">  main: 3.1 TiB / 4.0 TiB (77%), 921.6 GiB free, estimated full 2027-01-20 08:00Z (in 36d) - FILLING UP SOON</text>
+<text class="r o r3_4" x="20" y="128">    GC: OK, last 2026-12-14 22:00Z (10h 0m ago), removed 12.0 GiB; next 2026-12-15 22:00Z (in 14h 0m)</text>
+<text class="r o r3_5" x="20" y="147">    Prune job daily: OK, last 2026-12-14 23:00Z (9h 0m ago); keeps daily 7, weekly 4</text>
+</g>
+</svg>

@@ -15,6 +15,9 @@ root, as the GitHub account that owns the repository.
 2. **Turn on private vulnerability reporting:** repository *Settings → Code security →
    Private vulnerability reporting → Enable*. `SECURITY.md` links to it.
 
+   While there, upload `docs/assets/social-preview.png` under *Settings → General →
+   Social preview*. Its source is `scripts/social-preview.html`.
+
 3. **Create a PyPI account with 2FA** at <https://pypi.org/account/register/>, and one on
    <https://test.pypi.org/account/register/> for a dry run. Create an API token on each
    (*Account settings → API tokens*). Until the project exists, the token scope has to be

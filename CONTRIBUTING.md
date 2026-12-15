@@ -76,6 +76,10 @@ needs a `Field(description=...)`. `tests/test_server.py` enforces it.
 **Write operations** are not accepted into the read-only tool set. Write support is planned as
 a separate, opt-in mode; please open an issue to discuss before working on it.
 
+**The README demo** (`docs/assets/demo.svg`) is generated from real tool output against
+mocked demo data. If a tool's output changes, regenerate it with
+`uv run python scripts/make_demo.py`.
+
 ## Commits and pull requests
 
 - One logical change per pull request, with tests.

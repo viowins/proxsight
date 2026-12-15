@@ -1,17 +1,27 @@
-# proxsight
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+    <img src="docs/assets/logo-light.svg" alt="proxsight" width="380">
+  </picture>
+</p>
 
-**A security-first, read-only MCP server for Proxmox VE and Proxmox Backup Server.**
+<p align="center"><strong>A security-first, read-only MCP server for Proxmox VE and Proxmox Backup Server.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/viowins/proxsight/actions/workflows/ci.yml"><img src="https://github.com/viowins/proxsight/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/v/proxsight.svg" alt="PyPI"></a>
+  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/pyversions/proxsight.svg" alt="Python versions"></a>
+  <a href="https://github.com/viowins/proxsight/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
 
 Ask your AI assistant "which VMs missed last night's backup?" or "why is pve2 slow?" and
 get an answer from your real cluster, without giving the model a single way to change it.
 
-[![CI](https://github.com/viowins/proxsight/actions/workflows/ci.yml/badge.svg)](https://github.com/viowins/proxsight/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/proxsight.svg)](https://pypi.org/project/proxsight/)
-[![Python](https://img.shields.io/pypi/pyversions/proxsight.svg)](https://pypi.org/project/proxsight/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/viowins/proxsight/blob/main/LICENSE)
-
-<!-- Demo GIF placeholder: record Claude Code answering "which guests have no backup in
-     the last 24h?" against a lab cluster and save it as docs/demo.gif -->
+<p align="center">
+  <img src="docs/assets/demo.svg" alt="Terminal demo: list_servers, list_backups, list_tasks and pbs_datastores answering backup questions" width="100%">
+</p>
+<p align="center"><sub>Real proxsight output against made-up demo data
+(<a href="https://github.com/viowins/proxsight/blob/main/scripts/make_demo.py">scripts/make_demo.py</a>).</sub></p>
 
 > Not affiliated with or endorsed by Proxmox Server Solutions GmbH.
 

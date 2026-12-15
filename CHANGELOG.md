@@ -33,6 +33,8 @@ First public version: a read-only MCP server for Proxmox VE and Proxmox Backup S
 - Documentation: README with quickstart and permissions guide, `SECURITY.md` with threat
   model, `CONTRIBUTING.md`, and a comparison with other Proxmox MCP servers
   (`docs/prior-art.md`).
+- Logo, an animated README demo generated from real tool output against mocked demo data
+  (`scripts/make_demo.py`), and a social preview image.
 
 [Unreleased]: https://github.com/viowins/proxsight/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/viowins/proxsight/releases/tag/v0.1.0
