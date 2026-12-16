@@ -9,8 +9,8 @@
 
 <p align="center">
   <a href="https://github.com/viowins/proxsight/actions/workflows/ci.yml"><img src="https://github.com/viowins/proxsight/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/v/proxsight.svg" alt="PyPI"></a>
-  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/pyversions/proxsight.svg" alt="Python versions"></a>
+  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/v/proxsight?cacheSeconds=3600" alt="PyPI"></a>
+  <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/pyversions/proxsight?cacheSeconds=3600" alt="Python versions"></a>
   <a href="https://github.com/viowins/proxsight/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
