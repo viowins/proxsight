@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
 ### Security
 
 - The certificate pin (`fingerprint`) is now also enforced when the connection goes through a
@@ -43,5 +45,6 @@ First public version: a read-only MCP server for Proxmox VE and Proxmox Backup S
 - Logo, an animated README demo generated from real tool output against mocked demo data
   (`scripts/make_demo.py`), and a social preview image.
 
-[Unreleased]: https://github.com/viowins/proxsight/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/viowins/proxsight/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/viowins/proxsight/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/viowins/proxsight/releases/tag/v0.1.0

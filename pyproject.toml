@@ -1,6 +1,6 @@
 [project]
 name = "proxsight"
-version = "0.1.0"
+version = "0.1.1"
 description = "Security-first, read-only MCP server for Proxmox VE and Proxmox Backup Server."
 license = "MIT"
 dynamic = ["readme"]
