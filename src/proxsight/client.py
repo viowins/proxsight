@@ -59,7 +59,9 @@ def pin_check(server: ServerConfig) -> TraceHook:
     expected = server.fingerprint or ""
 
     async def hook(event: str, info: dict[str, Any]) -> None:
-        if event != "connection.start_tls.complete":
+        # The prefix names the kind of connection: "connection", or "proxy" / "socks" when
+        # the environment sets a proxy. Every one of them has to pass the check.
+        if not event.endswith(".start_tls.complete"):
             return
         stream = info.get("return_value")
         ssl_object = stream.get_extra_info("ssl_object") if stream is not None else None

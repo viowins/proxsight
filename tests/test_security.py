@@ -232,14 +232,16 @@ async def test_pinned_certificate_is_accepted(env: dict[str, str]) -> None:
     assert not stream.closed
 
 
+# httpcore names the handshake after the kind of connection: direct, HTTP proxy or SOCKS proxy.
+@pytest.mark.parametrize("connection", ["connection", "proxy", "socks"])
 async def test_wrong_certificate_is_refused_before_the_request_is_sent(
-    env: dict[str, str],
+    env: dict[str, str], connection: str
 ) -> None:
     server = _server(env, fingerprint=certificate_fingerprint(b"the expected cert"))
     stream = _FakeStream(CERT)
 
     with pytest.raises(TlsPinError, match="does not match the pinned fingerprint"):
-        await pin_check(server)("connection.start_tls.complete", {"return_value": stream})
+        await pin_check(server)(f"{connection}.start_tls.complete", {"return_value": stream})
     assert stream.closed
 
 

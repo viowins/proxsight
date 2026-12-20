@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Security
+
+- The certificate pin (`fingerprint`) is now also enforced when the connection goes through a
+  proxy set in the environment, such as `HTTPS_PROXY`. In 0.1.0 it was silently skipped there,
+  so the token could be sent to a server with any certificate. Direct connections were not
+  affected.
+
 ## [0.1.0] - 2026-12-15
 
 First public version: a read-only MCP server for Proxmox VE and Proxmox Backup Server.
