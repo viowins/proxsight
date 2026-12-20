@@ -26,7 +26,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/viowins/proxsight"
+Homepage = "https://proxsight.emreyarasir.com/"
 Source = "https://github.com/viowins/proxsight"
 Documentation = "https://github.com/viowins/proxsight#readme"
 Security = "https://github.com/viowins/proxsight/blob/main/SECURITY.md"

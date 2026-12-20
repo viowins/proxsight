@@ -7,6 +7,8 @@
 
 <p align="center"><strong>A security-first, read-only MCP server for Proxmox VE and Proxmox Backup Server.</strong></p>
 
+<p align="center"><a href="https://proxsight.emreyarasir.com/">proxsight.emreyarasir.com</a></p>
+
 <p align="center">
   <a href="https://github.com/viowins/proxsight/actions/workflows/ci.yml"><img src="https://github.com/viowins/proxsight/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://pypi.org/project/proxsight/"><img src="https://img.shields.io/pypi/v/proxsight?cacheSeconds=3600" alt="PyPI"></a>
